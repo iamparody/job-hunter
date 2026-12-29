@@ -1,0 +1,226 @@
+---
+import '../styles/global.css';
+
+const data = await import('../../../data/events.json');
+const events = data.events as any[];
+
+function relDate(iso: string) {
+  const diff = Math.round((new Date(iso).getTime() - Date.now()) / 86400000);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Tomorrow';
+  if (diff <= 7)  return `In ${diff} days`;
+  return new Date(iso).toLocaleDateString('en-KE', { month: 'short', day: 'numeric' });
+}
+
+function fmtDate(iso: string) {
+  return new Date(iso).toLocaleDateString('en-KE', {
+    weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
+  });
+}
+
+const sourceLabel: Record<string, string> = {
+  luma:           'Luma',
+  techgroupkenya: 'TGK',
+};
+---
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meetups — Job Hunter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="meet-layout">
+    <header>
+      <h1>Job <span>Hunter</span></h1>
+      <span style="font-size:.78rem;color:var(--ink-muted)">Nairobi Tech Events</span>
+      <nav>
+        <a href="/">Jobs</a>
+        <a href="/companies">Companies</a>
+        <a href="/projects">Projects</a>
+        <a href="/meetups" class="active">Meetups</a>
+      </nav>
+      <span class="job-count" id="ev-count">{events.length} events</span>
+    </header>
+
+    <div class="meet-body">
+      <!-- Filters -->
+      <aside class="meet-sidebar">
+        <h2>Filters</h2>
+
+        <section>
+          <label class="filter-label" for="f-keyword">Search</label>
+          <input id="f-keyword" type="text" placeholder="keyword…" autocomplete="off" />
+        </section>
+
+        <section>
+          <label class="filter-label" for="f-score">Min relevance</label>
+          <select id="f-score">
+            <option value="0" selected>Any</option>
+            <option value="4">4+</option>
+            <option value="6">6+</option>
+            <option value="8">8+</option>
+          </select>
+        </section>
+
+        <section>
+          <label class="filter-label" for="f-when">When</label>
+          <select id="f-when">
+            <option value="0" selected>Any time</option>
+            <option value="7">Next 7 days</option>
+            <option value="14">Next 2 weeks</option>
+            <option value="30">Next 30 days</option>
+          </select>
+        </section>
+
+        <section>
+          <span class="filter-label">Type</span>
+          <div class="checkbox-group">
+            <label><input type="checkbox" class="f-type" value="in-person" checked /> In-person</label>
+            <label><input type="checkbox" class="f-type" value="online"    checked /> Online</label>
+          </div>
+        </section>
+
+        <section>
+          <span class="filter-label">Cost</span>
+          <div class="checkbox-group">
+            <label><input type="checkbox" class="f-cost" value="free" checked /> Free</label>
+            <label><input type="checkbox" class="f-cost" value="paid" checked /> Paid</label>
+          </div>
+        </section>
+
+        <section>
+          <span class="filter-label">Source</span>
+          <div class="checkbox-group">
+            {[...new Set(events.map((e: any) => e.source))].sort().map((src: any) => (
+              <label>
+                <input type="checkbox" class="f-source" value={src} checked />
+                {sourceLabel[src] ?? src}
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <button class="btn-reset" id="btn-reset">Reset filters</button>
+      </aside>
+
+      <!-- Event cards -->
+      <main>
+        <div class="meet-grid" id="meet-grid">
+          {events.map((ev: any) => (
+            <article
+              class="meet-card"
+              data-score={ev.score}
+              data-start={new Date(ev.start_at).getTime()}
+              data-online={ev.is_online ? '1' : '0'}
+              data-free={ev.is_free ? '1' : '0'}
+              data-source={ev.source}
+              data-title={ev.title.toLowerCase()}
+              data-venue={(ev.venue || '').toLowerCase()}
+            >
+              <div class="meet-card__top">
+                <div class="meet-date-col">
+                  <span class="meet-day">{relDate(ev.start_at)}</span>
+                  <span class="meet-fulldate">{fmtDate(ev.start_at)}</span>
+                </div>
+                <div class={`score-ring ${ev.score >= 7 ? 'high' : ev.score >= 4 ? 'medium' : 'low'}`}>
+                  {ev.score}
+                </div>
+              </div>
+
+              <h3 class="meet-title">
+                <a href={ev.url} target="_blank" rel="noopener">{ev.title}</a>
+              </h3>
+
+              <div class="meet-meta">
+                {ev.is_online
+                  ? <span class="tag location">Online</span>
+                  : ev.venue && <span class="tag location">{ev.venue}</span>
+                }
+                <span class={`tag ${ev.is_free ? 'source' : 'paid-tag'}`}>
+                  {ev.is_free ? 'Free' : ev.price ? `KES ${ev.price}` : 'Paid'}
+                </span>
+                {ev.category && <span class="tag">{ev.category}</span>}
+                <span class="tag">{sourceLabel[ev.source] ?? ev.source}</span>
+                {ev.spots_remaining != null && ev.spots_remaining <= 20 &&
+                  <span class="tag warn-tag">{ev.spots_remaining} spots left</span>
+                }
+              </div>
+
+              {ev.organizer && (
+                <p class="meet-organizer">by {ev.organizer}</p>
+              )}
+            </article>
+          ))}
+        </div>
+        <div class="empty-state" id="ev-empty">No events match your filters.</div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const grid    = document.getElementById('meet-grid')!;
+    const empty   = document.getElementById('ev-empty')!;
+    const counter = document.getElementById('ev-count')!;
+    const cards   = Array.from(grid.querySelectorAll<HTMLElement>('.meet-card'));
+
+    function applyFilters() {
+      const keyword  = (document.getElementById('f-keyword') as HTMLInputElement).value.toLowerCase().trim();
+      const minScore = parseInt((document.getElementById('f-score') as HTMLSelectElement).value);
+      const days     = parseInt((document.getElementById('f-when') as HTMLSelectElement).value);
+      const nowMs    = Date.now();
+      const cutoffMs = days > 0 ? nowMs + days * 86400000 : Infinity;
+
+      const types   = new Set(Array.from(document.querySelectorAll<HTMLInputElement>('.f-type:checked')).map(e => e.value));
+      const costs   = new Set(Array.from(document.querySelectorAll<HTMLInputElement>('.f-cost:checked')).map(e => e.value));
+      const sources = new Set(Array.from(document.querySelectorAll<HTMLInputElement>('.f-source:checked')).map(e => e.value));
+
+      let visible = 0;
+      cards.forEach(c => {
+        const score   = parseInt(c.dataset.score!);
+        const startMs = parseInt(c.dataset.start!);
+        const online  = c.dataset.online === '1';
+        const free    = c.dataset.free   === '1';
+        const src     = c.dataset.source!;
+        const text    = `${c.dataset.title} ${c.dataset.venue}`;
+
+        const typeOk   = (online ? types.has('online') : types.has('in-person'));
+        const costOk   = (free   ? costs.has('free')   : costs.has('paid'));
+        const show     = score >= minScore
+                      && startMs <= cutoffMs
+                      && typeOk && costOk
+                      && sources.has(src)
+                      && (!keyword || text.includes(keyword));
+
+        c.dataset.hidden = show ? 'false' : 'true';
+        if (show) visible++;
+      });
+
+      counter.textContent = `${visible} events`;
+      empty.classList.toggle('visible', visible === 0);
+    }
+
+    document.getElementById('f-keyword')!.addEventListener('input', applyFilters);
+    document.getElementById('f-score')!.addEventListener('change', applyFilters);
+    document.getElementById('f-when')!.addEventListener('change', applyFilters);
+    document.querySelectorAll('.f-type, .f-cost, .f-source').forEach(el =>
+      el.addEventListener('change', applyFilters)
+    );
+
+    document.getElementById('btn-reset')!.addEventListener('click', () => {
+      (document.getElementById('f-keyword') as HTMLInputElement).value = '';
+      (document.getElementById('f-score')   as HTMLSelectElement).value = '0';
+      (document.getElementById('f-when')    as HTMLSelectElement).value = '0';
+      document.querySelectorAll<HTMLInputElement>('.f-type, .f-cost, .f-source')
+        .forEach(el => { el.checked = true; });
+      applyFilters();
+    });
+
+    applyFilters();
+  </script>
+</body>
+</html>
