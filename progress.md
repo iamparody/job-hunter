@@ -106,6 +106,90 @@
 
 ---
 
+## Phase 5 — Deployment & Automation
+- [x] GitHub repo — https://github.com/iamparody/job-hunter
+- [x] README with badges, setup table, source list, env var reference
+- [x] `.gitignore` — excludes `.env`, `jobs.db`, `jobs.json`, `.claude/`, CV
+- [x] `jobs.json` committed — Vercel reads it at build time
+- [x] GitHub Actions daily scrape workflow (`.github/workflows/scrape.yml`)
+  - runs 06:00 UTC daily, `--weekly` on Sundays
+  - source count check warns on zero-job sources
+  - commits and pushes `jobs.json` on change → triggers Vercel redeploy
+- [x] Vercel deployment — web/ as root directory, Astro auto-detected
+- [ ] Add `FIRECRAWL_API_KEY` to GitHub Secrets
+- [ ] Add `HIMALAYAS_API_KEY` to GitHub Secrets once registered
+- [ ] Verify first Actions run completes cleanly
+
+---
+
+## Phase 6 — Meetup Finder
+Sources: Eventbrite API (free, stable) + Luma via Firecrawl. LinkedIn dropped (auth wall).
+
+- [ ] `scraper/scrapers/eventbrite.py` — REST API, search by city (Nairobi) + category (technology), upcoming only
+  - auth: free API key at eventbrite.com/platform
+  - fields: title, description, url, start_date, venue, is_online, is_free, organizer
+  - failure point: key expiry → store as `EVENTBRITE_API_KEY` secret
+- [ ] `scraper/scrapers/luma.py` — Firecrawl scrape of lu.ma/nairobi discovery page
+  - failure point: layout changes → silent zero results (caught by source count check)
+- [ ] `scraper/core/db.py` — add `events` table (separate from jobs)
+  - dedup key: `sha256(title + start_date + venue)`
+  - fields: id, title, description, url, start_date, venue, is_online, is_free, source, fetched_at
+  - add expiry: skip events where `start_date < now()`
+- [ ] Relevance scoring for events (0–10)
+  - keyword match: python, data, AI, ML, engineering, cloud, devops → +2 each (cap at 6)
+  - is_free → +2
+  - is_online → +1 (lower than in-person for networking goal)
+  - within 7 days → +2, within 30 days → +1
+- [ ] Export `data/events.json` alongside `jobs.json` in main.py
+- [ ] `web/src/pages/meetups.astro` — date-sorted cards, free/paid filter, online/in-person filter, score filter
+- [ ] Add Meetups link to nav (Jobs · Companies · Projects · Meetups)
+- [ ] Add `EVENTBRITE_API_KEY` to `.env.example` and GitHub Secrets
+
+---
+
+## Phase 7 — Telegram Notifications
+No persistent state needed — time-window approach avoids stale DB problem on Actions.
+
+- [ ] Create Telegram bot via @BotFather → save token as `TELEGRAM_BOT_TOKEN`
+- [ ] Get chat_id: send /start to bot, call getUpdates → save as `TELEGRAM_CHAT_ID`
+- [ ] `scraper/core/notify.py` — Telegram digest sender
+  - jobs digest: jobs fetched in last 26h with score ≥ 7, max 10 per message
+  - meetups digest: events starting within 7 days, sorted by date
+  - message format: score badge + title + pay/free + source + link
+  - split at 10 items to stay under 4096 char Telegram limit
+  - failure point: HTTP error from Telegram API → log and continue, don't crash scraper
+- [ ] Wire into `scraper/main.py` — call notify after export, only if new content exists
+- [ ] Sunday weekly summary: top 5 jobs (by score) + all upcoming meetups that week
+- [ ] Add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` to GitHub Secrets
+
+---
+
+## Phase 8 — PWA + Browser Push Notifications
+Two separate features. PWA is easy. Browser push requires a backend.
+
+### PWA (installable app) — no backend needed
+- [ ] Install `@vite-pwa/astro` integration
+- [ ] `web/public/manifest.json` — name, icons (192px + 512px), theme_color, display: standalone
+- [ ] Generate PWA icons (192 and 512px versions of the Job Hunter logo)
+- [ ] Service worker: cache app shell (HTML, CSS, JS) for offline load
+  - strategy: network-first for jobs.json (always fresh), cache-first for static assets
+  - failure point: stale service worker serves old UI after deploy → set `updateOnReload: true` in dev
+- [ ] Add install prompt banner in the UI (shows only when `beforeinstallprompt` fires)
+- [ ] Test: Android Chrome install + iOS Safari "Add to Home Screen"
+  - iOS caveat: requires iOS 16.4+, only works after Add to Home Screen
+
+### Browser Push Notifications — requires Supabase migration first
+- [ ] Migrate jobs/events DB to Supabase (prerequisite — enables persistent subscription storage)
+- [ ] Vercel Serverless Function: `POST /api/subscribe` — stores push subscription in Supabase
+- [ ] Vercel Serverless Function: `POST /api/notify` — reads subscriptions, sends web-push
+  - VAPID keys generated once, stored as Vercel env vars
+  - failure point: expired subscriptions return 410 Gone → delete from Supabase, don't retry
+- [ ] GitHub Actions webhook step: after scrape, POST to `/api/notify` to trigger push sends
+- [ ] Service worker push handler: show notification with title, score, link on receive
+- [ ] Permission prompt in UI: shown after user has visited 3+ times (not on first load)
+
+---
+
 ## Dropped / Out of Scope
 - [-] Outlier direct scrape (403, auth wall)
 - [-] CrowdGen/Appen (no public board)
