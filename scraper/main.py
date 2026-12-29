@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from scraper.core.db import init_db, upsert_jobs, upsert_events, write_jobs_json, write_events_json
-from scraper.core.notify import notify_jobs, notify_events, notify_weekly_summary
+from scraper.core.notify import notify_jobs, notify_events, notify_weekly_summary, notify_failure
 from scraper.core.score import score, parse_pay
 from scraper.scrapers import (
     himalayas,
@@ -80,7 +80,8 @@ def run(fast: bool = False, weekly: bool = False):
 
     conn = init_db(DB_PATH)
     total_new = 0
-    errors     = []
+    errors       = []
+    fc_calls     = 0
     run_jobs:  list[dict] = []
     run_events: list[dict] = []
 
@@ -120,6 +121,8 @@ def run(fast: bool = False, weekly: bool = False):
             print(f"  [{name}] {n} jobs  score {min(scores)}–{max(scores)}  ({elapsed}s)")
 
             last_run[name] = datetime.now(timezone.utc).isoformat()
+            if name in FIRECRAWL_SOURCES:
+                fc_calls += 1
 
         except Exception as e:
             errors.append((name, str(e)))
@@ -158,12 +161,14 @@ def run(fast: bool = False, weekly: bool = False):
         notify_events(run_events)
 
     elapsed_total = round((datetime.now(timezone.utc) - now).total_seconds(), 1)
-    print(f"\nDone — {total_new} jobs, {len(run_events)} events exported ({elapsed_total}s)")
+    fc_note = f"  Firecrawl: {fc_calls} credit{'s' if fc_calls != 1 else ''} used this run" if fc_calls else ""
+    print(f"\nDone — {len(run_jobs)} jobs, {len(run_events)} events exported ({elapsed_total}s){fc_note and chr(10) + fc_note}")
 
     if errors:
         print(f"\nFailed scrapers ({len(errors)}):")
         for name, err in errors:
             print(f"  {name}: {err}")
+        notify_failure(errors)
         sys.exit(1)
 
 

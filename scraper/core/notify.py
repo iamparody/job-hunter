@@ -89,6 +89,16 @@ def notify_events(events: list[dict], days_ahead: int = 7) -> None:
         _send(lines[0] + "\n\n" + "\n\n".join(chunk))
 
 
+def notify_failure(errors: list[tuple]) -> None:
+    """Alert when one or more scrapers fail. errors = [(name, msg), ...]"""
+    if not errors:
+        return
+    lines = ["⚠️ <b>Job Hunter scrape errors</b>\n"]
+    for name, msg in errors:
+        lines.append(f"❌ <code>{name}</code>: {msg[:200]}")
+    _send("\n".join(lines))
+
+
 def notify_weekly_summary(jobs: list[dict], events: list[dict]) -> None:
     """Sunday digest: top 5 jobs + all upcoming events."""
     top5 = sorted(jobs, key=lambda j: j.get("score", 0), reverse=True)[:5]

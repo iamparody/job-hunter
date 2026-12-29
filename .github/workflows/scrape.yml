@@ -38,20 +38,31 @@ jobs:
             python -m scraper.main
           fi
 
-      - name: Check job counts
+      - name: Check counts
         run: |
           python - <<'EOF'
           import json, sys
           d = json.load(open("data/jobs.json"))
           from collections import Counter
           counts = Counter(j["source"] for j in d["jobs"])
-          print(f"Total: {len(d['jobs'])}")
+          print(f"Jobs total: {len(d['jobs'])}")
           for src, n in sorted(counts.items()):
               flag = " ⚠ ZERO" if n == 0 else ""
               print(f"  {src}: {n}{flag}")
           zeros = [s for s, n in counts.items() if n == 0]
           if zeros:
               print(f"\nWARNING: zero jobs from {zeros}", file=sys.stderr)
+
+          e = json.load(open("data/events.json"))
+          from collections import Counter as C
+          ec = C(ev["source"] for ev in e["events"])
+          print(f"Events total: {len(e['events'])}")
+          for src, n in sorted(ec.items()):
+              flag = " ⚠ ZERO" if n == 0 else ""
+              print(f"  {src}: {n}{flag}")
+          ezeros = [s for s, n in ec.items() if n == 0]
+          if ezeros:
+              print(f"\nWARNING: zero events from {ezeros}", file=sys.stderr)
           EOF
 
       - name: Commit if changed
@@ -61,3 +72,22 @@ jobs:
           git add data/jobs.json data/events.json
           git diff --cached --quiet || git commit -m "chore: scrape $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
+
+      - name: Notify on failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python - <<'EOF'
+          import os, requests
+          token   = os.getenv("TELEGRAM_BOT_TOKEN", "")
+          chat_id = os.getenv("TELEGRAM_CHAT_ID", "")
+          if token and chat_id:
+              requests.post(
+                  f"https://api.telegram.org/bot{token}/sendMessage",
+                  json={"chat_id": chat_id,
+                        "text": "⚠️ <b>Job Hunter scrape FAILED</b>\nCheck GitHub Actions logs.",
+                        "parse_mode": "HTML"},
+                  timeout=10)
+          EOF
