@@ -5,7 +5,8 @@ docs/Antony_Kiriinya.md
 
 # generated scraper output
 data/jobs.db
-data/jobs.json
+# jobs.json is committed — Vercel reads it at build time
+# update it by running the scraper then git push
 
 # Python
 __pycache__/
