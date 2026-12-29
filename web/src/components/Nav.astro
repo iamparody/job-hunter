@@ -29,25 +29,31 @@ const { active, count, subtitle } = Astro.props;
 </header>
 
 <script>
-  // PWA install prompt
   let deferredPrompt: any = null;
   const btn = document.getElementById('btn-install') as HTMLButtonElement;
+
+  // hide if already running as installed app
+  if (window.matchMedia('(display-mode: standalone)').matches) {
+    btn.style.display = 'none';
+  }
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    btn.style.display = 'flex';
   });
 
   btn?.addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') btn.style.display = 'none';
-    deferredPrompt = null;
+    if (deferredPrompt) {
+      // Android/desktop Chrome — native prompt
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') btn.style.display = 'none';
+      deferredPrompt = null;
+    } else {
+      // iOS Safari — no native prompt, show instructions
+      alert('To install: tap the Share button (□↑) then "Add to Home Screen"');
+    }
   });
 
-  // hide if already installed
   window.addEventListener('appinstalled', () => { btn.style.display = 'none'; });
-  if (window.matchMedia('(display-mode: standalone)').matches) btn.style.display = 'none';
 </script>
