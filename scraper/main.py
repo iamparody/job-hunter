@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from scraper.core.db import init_db, upsert_jobs, upsert_events, write_jobs_json, write_events_json
+from scraper.core.notify import notify_jobs, notify_events, notify_weekly_summary
 from scraper.core.score import score, parse_pay
 from scraper.scrapers import (
     himalayas,
@@ -147,6 +148,14 @@ def run(fast: bool = False, weekly: bool = False):
     write_jobs_json(run_jobs, JSON_PATH)
     write_events_json(run_events, EVENTS_JSON_PATH)
     _save_last_run(last_run)
+
+    # ── notifications ───────────────────────────────────────────────────
+    is_sunday = datetime.now(timezone.utc).weekday() == 6
+    if is_sunday:
+        notify_weekly_summary(run_jobs, run_events)
+    else:
+        notify_jobs(run_jobs)
+        notify_events(run_events)
 
     elapsed_total = round((datetime.now(timezone.utc) - now).total_seconds(), 1)
     print(f"\nDone — {total_new} jobs, {len(run_events)} events exported ({elapsed_total}s)")
