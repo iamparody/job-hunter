@@ -1,0 +1,197 @@
+---
+import '../styles/global.css';
+
+const { projects } = await import('../../../data/projects.json');
+
+const aiProjects = projects.filter((p: any) => p.category === 'ai-engineering');
+const deProjects = projects.filter((p: any) => p.category === 'data-engineering');
+
+const statusLabel: Record<string, string> = {
+  building: 'Building',
+  planned:  'Planned',
+  complete: 'Complete',
+};
+const statusColor: Record<string, string> = {
+  building: '#22c55e',
+  planned:  '#94A3B8',
+  complete: '#7C3AED',
+};
+---
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects — Job Hunter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="co-layout">
+    <header>
+      <h1>Job <span>Hunter</span></h1>
+      <span style="font-size:.78rem;color:var(--ink-muted)">Project Tracker</span>
+      <nav>
+        <a href="/">Jobs</a>
+        <a href="/companies">Companies</a>
+        <a href="/projects" class="active">Projects</a>
+      </nav>
+      <span class="job-count">{projects.length} projects</span>
+    </header>
+
+    <div class="proj-body">
+
+      <!-- AI Engineering -->
+      <section class="proj-section">
+        <div class="proj-section-header">
+          <h2 class="proj-section-title">AI Engineering</h2>
+          <p class="proj-section-sub">Production-grade AI systems — each built around a real business problem, not a demo.</p>
+        </div>
+        <div class="proj-grid">
+          {aiProjects.map((p: any) => (
+            <article class="proj-card">
+              <div class="proj-card__header">
+                <div class="proj-card__title-row">
+                  <h3 class="proj-title">{p.title}</h3>
+                  <span class="status-badge" style={`color:${statusColor[p.status]};border-color:${statusColor[p.status]}40`}>
+                    {statusLabel[p.status]}
+                  </span>
+                </div>
+                <span class="proj-domain">{p.domain}</span>
+              </div>
+
+              <div class="proj-problem">
+                <span class="field-label">Problem</span>
+                <p>{p.business_problem}</p>
+              </div>
+
+              <div class="proj-why">
+                <span class="field-label">Why it matters</span>
+                <p>{p.why_it_matters}</p>
+              </div>
+
+              <div class="proj-product">
+                <span class="field-label">What's built</span>
+                <p>{p.product}</p>
+              </div>
+
+              <div class="proj-patterns">
+                <span class="field-label">Design patterns</span>
+                <ul>
+                  {p.design_patterns.map((pat: string) => {
+                    const [name, ...rest] = pat.split(' — ');
+                    return (
+                      <li>
+                        <span class="pattern-name">{name}</span>
+                        {rest.length > 0 && <span class="pattern-desc"> — {rest.join(' — ')}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              {p.production_pillars && (
+                <div class="proj-pillars">
+                  <div class="beamad-header">
+                    <span class="field-label">Production pillars</span>
+                    <span class="beamad-badge">BEAMAD</span>
+                  </div>
+                  <p class="beamad-def">Breakthrough Method for Agile AI-Driven Development — a production checklist for every agent system: cost control, least-privilege permissions, end-to-end tracing, typed outputs, and scoped retrieval.</p>
+                  <div class="pillar-grid">
+                    {p.production_pillars.map((pp: any) => (
+                      <div class="pillar-card">
+                        <span class="pillar-name">{pp.pillar}</span>
+                        <p class="pillar-desc">{pp.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div class="proj-footer">
+                <div class="proj-stack">
+                  {p.tech_stack.map((t: string) => <span class="tag">{t}</span>)}
+                </div>
+                {p.github && (
+                  <a href={p.github} target="_blank" rel="noopener" class="proj-link">GitHub ↗</a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <!-- Data Engineering -->
+      <section class="proj-section">
+        <div class="proj-section-header">
+          <h2 class="proj-section-title">Data Engineering</h2>
+          <p class="proj-section-sub">End-to-end data pipelines built against real datasets with real quality requirements.</p>
+        </div>
+        <div class="proj-grid">
+          {deProjects.map((p: any) => (
+            <article class="proj-card">
+              <div class="proj-card__header">
+                <div class="proj-card__title-row">
+                  <h3 class="proj-title">{p.title}</h3>
+                  <span class="status-badge" style={`color:${statusColor[p.status]};border-color:${statusColor[p.status]}40`}>
+                    {statusLabel[p.status]}
+                  </span>
+                </div>
+                <span class="proj-domain">{p.domain}</span>
+              </div>
+
+              <div class="proj-problem">
+                <span class="field-label">Problem</span>
+                <p>{p.business_problem}</p>
+              </div>
+
+              <div class="proj-why">
+                <span class="field-label">Why it matters</span>
+                <p>{p.why_it_matters}</p>
+              </div>
+
+              <div class="proj-product">
+                <span class="field-label">What's built</span>
+                <p>{p.product}</p>
+              </div>
+
+              {p.outcome && (
+                <div class="proj-outcome">
+                  <span class="field-label">Outcome</span>
+                  <p>{p.outcome}</p>
+                </div>
+              )}
+
+              <div class="proj-patterns">
+                <span class="field-label">Design patterns</span>
+                <ul>
+                  {p.design_patterns.map((pat: string) => {
+                    const [name, ...rest] = pat.split(' — ');
+                    return (
+                      <li>
+                        <span class="pattern-name">{name}</span>
+                        {rest.length > 0 && <span class="pattern-desc"> — {rest.join(' — ')}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <div class="proj-footer">
+                <div class="proj-stack">
+                  {p.tech_stack.map((t: string) => <span class="tag">{t}</span>)}
+                </div>
+                {p.github && (
+                  <a href={p.github} target="_blank" rel="noopener" class="proj-link">GitHub ↗</a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+    </div>
+  </div>
+</body>
+</html>

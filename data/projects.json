@@ -1,0 +1,156 @@
+{
+  "projects": [
+    {
+      "id": "drug-safety-watch",
+      "title": "Drug Safety Watch",
+      "category": "data-engineering",
+      "status": "building",
+      "github": "https://github.com/iamparody/drug-safety-watch",
+      "domain": "Pharmacovigilance / Public Health",
+      "business_problem": "Pharmaceutical safety officers need to know which drugs are generating serious adverse events, in which patient profiles, and whether trends are worsening — but the FDA publishes FAERS data as nested JSON with coded fields and dirty drug names that no analyst can query directly.",
+      "why_it_matters": "Adverse event detection delays mean patients keep taking drugs that are harming them. The FDA updates FAERS quarterly across 21M+ reports. The pipeline that makes this queryable is the entire difference between signal and noise.",
+      "product": "A medallion lakehouse pipeline: OpenFDA REST API → S3 bronze (raw, immutable) → S3 silver (cleaned, flattened, deduplicated) → DuckDB gold marts (analyst-ready). Answers the north star question: for any drug, how many serious adverse events this quarter vs last, and what reactions are driving severity?",
+      "outcome": "21M+ FAERS reports → analyst-ready DuckDB marts. Rejected records tracked with reason column, not silently dropped. Incremental by day — re-runs are safe and idempotent.",
+      "tech_stack": ["Python", "Apache Airflow", "dbt", "DuckDB", "AWS S3", "pytest", "pyarrow"],
+      "design_patterns": [
+        "Medallion architecture (Bronze/Silver/Gold)",
+        "Watermark-based incremental loads",
+        "Daily window pagination to avoid Elasticsearch deep-skip timeouts",
+        "Idempotent writes — same day re-run overwrites, never duplicates",
+        "Rejected record lineage — failed quality checks land in silver/rejected/ with reason"
+      ],
+      "skills_demonstrated": ["Data pipeline engineering", "dbt modeling", "Airflow orchestration", "Data quality design", "API ingestion at scale"]
+    },
+    {
+      "id": "hybrid-rag",
+      "title": "Hybrid Search RAG over Internal Docs",
+      "category": "ai-engineering",
+      "status": "planned",
+      "github": null,
+      "domain": "Enterprise Knowledge Management",
+      "business_problem": "Enterprise teams have institutional knowledge locked in PDFs, Confluence pages, SOPs, and internal wikis. Pure vector search misses exact terminology (drug names, policy codes, contract clauses). Keyword search misses semantic intent. Neither alone is good enough for production.",
+      "why_it_matters": "McKinsey estimates knowledge workers spend 20% of their time searching for information. In healthcare, finance, and legal — failure to find the right policy is a compliance and liability risk, not just a productivity one.",
+      "product": "A document Q&A system using hybrid retrieval: BM25 (sparse) + dense vector embeddings, fused via Reciprocal Rank Fusion (RRF). Re-ranking with a cross-encoder. Source citation on every answer. Query expansion for short queries. Evaluated with Ragas faithfulness + answer relevance metrics. FastAPI endpoint.",
+      "outcome": "Retrieval precision meaningfully better than pure vector search on terminology-heavy domains. Every answer grounded — no hallucinated citations.",
+      "tech_stack": ["Python", "LlamaIndex", "ChromaDB", "sentence-transformers", "rank_bm25", "FastAPI", "Ragas", "Anthropic API"],
+      "design_patterns": [
+        "Hybrid retrieval — sparse (BM25) + dense (embeddings)",
+        "Reciprocal Rank Fusion (RRF) for result merging",
+        "Cross-encoder re-ranking for precision",
+        "Context compression — trim retrieved chunks before passing to LLM",
+        "Query expansion — rewrite short queries before retrieval",
+        "Ragas-based eval gate — no regression on faithfulness or relevance"
+      ],
+      "skills_demonstrated": ["RAG architecture", "Information retrieval", "Embedding pipelines", "LLM evaluation", "Production API design"]
+    },
+    {
+      "id": "eval-generator",
+      "title": "Automatic Eval Generator for LLM Datasets",
+      "category": "ai-engineering",
+      "status": "planned",
+      "github": null,
+      "domain": "LLM Quality Assurance",
+      "business_problem": "LLM systems deployed without automated evaluation fail silently. Building eval datasets manually takes 40–80 hours per domain. Teams ship model updates and RAG changes without knowing whether quality dropped — because they never built a regression baseline.",
+      "why_it_matters": "The difference between a 7% and 15% faithfulness drop is invisible without systematic testing. At Afya Chat and TaxGPT scale, silent degradation means wrong clinical or tax guidance reaching real users.",
+      "product": "Given a document corpus, automatically generates: (1) diverse QA pairs across factual, comparative, and edge-case question types via LLM, (2) adversarial questions designed to probe failure modes, (3) LLM-as-judge scoring for each answer (faithfulness, relevance, completeness), (4) metric tracking in MLflow so regressions are visible across runs.",
+      "outcome": "A repeatable eval pipeline that runs in CI. Any change to a RAG system or LLM model is benchmarked against the baseline before it ships.",
+      "tech_stack": ["Python", "Anthropic API", "Ragas", "DeepEval", "MLflow", "Pydantic", "pandas"],
+      "design_patterns": [
+        "LLM-as-judge — separate grader model scores production model answers",
+        "Synthetic data generation — QA pairs from corpus, not hand-labeled",
+        "Metric decomposition — faithfulness, relevance, completeness scored independently",
+        "Regression baseline — first run sets the floor, subsequent runs tracked against it",
+        "Adversarial probing — deliberate hallucination traps in generated questions"
+      ],
+      "skills_demonstrated": ["LLM evaluation methodology", "Synthetic data generation", "MLOps tracking", "Quality assurance pipeline design"]
+    },
+    {
+      "id": "agent-orchestration",
+      "title": "Agent Orchestration System",
+      "category": "ai-engineering",
+      "status": "planned",
+      "github": null,
+      "domain": "Business Process Automation",
+      "business_problem": "Complex business workflows — compliance report generation, multi-source research synthesis, incident triage — require reasoning across multiple steps, tools, and intermediate decisions. A single LLM call breaks on anything non-trivial. Agents without structure hallucinate steps and loop infinitely.",
+      "why_it_matters": "Analysts spend 4–6 hours on structured reports that agents can produce in 8 minutes. The bottleneck is not data access — it is orchestrated multi-step reasoning with verifiable intermediate outputs.",
+      "product": "A configurable multi-agent system built on LangGraph: Supervisor agent decomposes the task → specialist agents handle retrieval, SQL query, calculation, and formatting → Validator agent checks output completeness → human review checkpoint before final delivery. Business case: automated compliance summary from multiple data sources.",
+      "outcome": "End-to-end automated report generation with traceable intermediate steps. Human-in-the-loop checkpoint ensures no unreviewed output reaches stakeholders.",
+      "tech_stack": ["Python", "LangGraph", "Anthropic Claude", "FastAPI", "Redis", "PostgreSQL", "Pydantic"],
+      "design_patterns": [
+        "Supervisor pattern — orchestrator delegates to specialist subagents",
+        "Plan-and-Execute — planner decomposes task before any tool is called",
+        "Human-in-the-loop checkpoint — mandatory review gate before final output",
+        "Structured tool calling — every tool input/output is Pydantic-validated",
+        "State persistence in Redis — agents resume after failure without restarting",
+        "Retry with exponential backoff on tool failures"
+      ],
+      "production_pillars": [
+        {
+          "pillar": "Cost & Latency",
+          "description": "Token budget enforced per agent step, not just per call. Latency SLA per step — timeout + fallback if exceeded. Anthropic prompt caching for repeated system context. Cost estimation run before long workflows so user can confirm before spending. Streaming at the API boundary for perceived latency."
+        },
+        {
+          "pillar": "Permissions",
+          "description": "Tool-level RBAC — each user role has an explicit allowlist of tools it can invoke. Principle of least privilege: each subgraph only carries the tools it needs, not the full tool registry. User identity propagated through the entire agent chain — every tool call knows who triggered it. Permission check fires before tool execution, never after."
+        },
+        {
+          "pillar": "Tracing",
+          "description": "OpenTelemetry spans on every agent step. LangSmith or Arize Phoenix for LLM-specific trace analysis. Span hierarchy: workflow → agent → tool call → LLM call. Trace ID returned on every API response — users can reference it for support. Error traces include full context: input, intermediate steps, failure point, model used."
+        },
+        {
+          "pillar": "Structured Outputs",
+          "description": "Every LLM response is a typed Pydantic model — no raw string parsing anywhere in the agent chain. Tool inputs and outputs are typed and validated at the boundary. Agent state is a typed dataclass, not a dict. If LLM output fails to parse, retry with an explicit structured prompt before escalating to error."
+        },
+        {
+          "pillar": "Retrieval",
+          "description": "Agents don't bulk-load context — each step retrieves only what that step needs. Context window budget managed per step: retrieved chunks scored and trimmed before passing to LLM. Retrieval quality gate: if top-k similarity score below threshold, agent requests clarification rather than reasoning over low-confidence context."
+        }
+      ],
+      "skills_demonstrated": ["Agent architecture", "LangGraph state machines", "Tool use design", "Multi-agent coordination", "Fault-tolerant workflow design", "LLMOps", "Observability"]
+    },
+    {
+      "id": "semantic-cache",
+      "title": "Semantic Caching Layer for LLM APIs",
+      "category": "ai-engineering",
+      "status": "planned",
+      "github": null,
+      "domain": "LLMOps / Cost Engineering",
+      "business_problem": "LLM API costs scale linearly with query volume. At 10,000 queries/day, semantically identical questions — 'What is ibuprofen?', 'Tell me about ibuprofen', 'Ibuprofen uses?' — each trigger a full API call. The same answer is generated and paid for dozens of times per day.",
+      "why_it_matters": "Semantic caching cuts LLM costs 40–60% in products with high query repetition: FAQ bots, compliance tools, internal search. Directly applicable to any LLM product at scale — TaxGPT at KRA handled high volumes of near-identical policy queries.",
+      "product": "A FastAPI middleware layer with two-tier caching: exact hash match (Redis, O(1)) → semantic similarity match (vector search, threshold-tunable) → LLM API. Tracks hit rate, per-query latency, and estimated cost savings via Prometheus metrics. TTL management per query type. Cache warming for high-frequency query patterns.",
+      "outcome": "Drop-in middleware that reduces LLM API spend measurably. Hit rate and cost savings exposed as metrics for monitoring dashboards.",
+      "tech_stack": ["Python", "Redis", "ChromaDB", "sentence-transformers", "FastAPI", "Prometheus", "Pydantic"],
+      "design_patterns": [
+        "Two-tier cache — exact (Redis hash) before semantic (vector similarity)",
+        "Cache-aside pattern — cache checked before every LLM call",
+        "Similarity threshold tuning — configurable per use case (0.90–0.96)",
+        "TTL segmentation — time-sensitive queries expire faster than stable ones",
+        "Cache warming — pre-populate with high-frequency patterns at startup",
+        "Prometheus metrics — hit rate, latency p50/p95, cost delta tracked"
+      ],
+      "skills_demonstrated": ["LLMOps", "Caching architecture", "Cost engineering", "Observability", "Middleware design"]
+    },
+    {
+      "id": "text-to-sql-guardrails",
+      "title": "Text-to-SQL with Guardrails",
+      "category": "ai-engineering",
+      "status": "planned",
+      "github": null,
+      "domain": "Data Democratization / AI Safety",
+      "business_problem": "Business users need data answers but cannot write SQL. Routing every question through an analyst is a bottleneck. But giving users direct LLM-to-database access without safety layers allows accidental destructive queries (DROP TABLE, DELETE) and exposure of PII columns to unauthorized users.",
+      "why_it_matters": "The organizations that need NL query interfaces most — healthcare, banking, government — are exactly the ones where unsafe SQL execution is a compliance and legal liability. The product only works if the guardrails are real.",
+      "product": "NL query interface with layered validation: (1) LLM generates SQL from schema-aware context, (2) SQLGlot parses and blocks any DML (INSERT/UPDATE/DELETE/DROP), (3) schema scope enforcement — query limited to permitted tables per user role, (4) PII column masking before result returned, (5) plain-English result explanation, (6) structured audit log of every query, generated SQL, and user. Dual-model fallback if primary generation fails.",
+      "outcome": "Business users query production data safely. Every query audited. Zero DML risk. PII stays protected. Directly extends the NL query interface built at Afya Analytics.",
+      "tech_stack": ["Python", "Anthropic Claude", "SQLGlot", "Pydantic", "FastAPI", "SQLAlchemy", "PostgreSQL"],
+      "design_patterns": [
+        "Structured output — LLM returns Pydantic model, never raw string SQL",
+        "Constitutional guardrails — SQLGlot blocks DML before execution, not after",
+        "Schema-aware prompting — only permitted table definitions in context",
+        "PII column masking — defined per schema, applied post-query",
+        "Dual-model fallback — secondary model retries on primary parse failure",
+        "Immutable audit log — every query, SQL, user, and timestamp persisted"
+      ],
+      "skills_demonstrated": ["AI safety design", "SQL parsing", "Structured output", "Audit and compliance", "LLM product engineering"]
+    }
+  ]
+}

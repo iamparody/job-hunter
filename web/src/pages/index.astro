@@ -1,0 +1,229 @@
+---
+import JobCard from '../components/JobCard.astro';
+import FilterSidebar from '../components/FilterSidebar.astro';
+import '../styles/global.css';
+
+const data = await import('../../../data/jobs.json');
+const jobs = data.jobs as any[];
+const sources = [...new Set(jobs.map((j: any) => j.source))].sort() as string[];
+const generated = new Date(data.generated_at).toLocaleString('en-US', {
+  month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+});
+
+// Skills: top 15 tags by frequency, excluding meta-tags
+const META_TAGS = new Set(['remote', 'contract', 'freelance', 'full-time', 'part-time', 'senior', 'mid-level', 'junior']);
+const tagCounts = new Map<string, number>();
+for (const j of jobs) {
+  for (const t of (j.tags ?? [])) {
+    const tl = t.toLowerCase();
+    if (!META_TAGS.has(tl)) tagCounts.set(tl, (tagCounts.get(tl) ?? 0) + 1);
+  }
+}
+const skills = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([t]) => t);
+
+// Locations
+const locationSet = new Set<string>();
+for (const j of jobs) { if (j.location) locationSet.add(j.location); }
+const locations = [...locationSet].sort();
+const hasWorldwide = jobs.some((j: any) => !j.location);
+---
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Hunter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="layout">
+    <header>
+      <h1>Job <span>Hunter</span></h1>
+      <span style="font-size:.78rem;color:var(--ink-muted)">Updated {generated}</span>
+      <nav>
+        <a href="/" class="active">Jobs</a>
+        <a href="/companies">Companies</a>
+        <a href="/projects">Projects</a>
+      </nav>
+      <span class="job-count" id="job-count">{jobs.length} jobs</span>
+    </header>
+
+    <FilterSidebar sources={sources} locations={locations} skills={skills} hasWorldwide={hasWorldwide} />
+
+    <main>
+      <div class="jobs-grid" id="jobs-grid">
+        {jobs.map((job: any) => (
+          <JobCard
+            id={job.id}
+            title={job.title}
+            company={job.company}
+            source={job.source}
+            url={job.url}
+            pay_text={job.pay_text}
+            pay_min={job.pay_min}
+            description={job.description}
+            tags={job.tags ?? []}
+            location={job.location ?? null}
+            posted_at={job.posted_at}
+            fetched_at={job.fetched_at}
+            score={job.score}
+          />
+        ))}
+      </div>
+      <div class="empty-state" id="empty-state">No jobs match your filters.</div>
+      <div class="pagination" id="pagination">
+        <button id="btn-prev">← Prev</button>
+        <span id="page-info"></span>
+        <button id="btn-next">Next →</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const PAGE_SIZE = 25;
+    let currentPage = 0;
+
+    const grid    = document.getElementById('jobs-grid')!;
+    const empty   = document.getElementById('empty-state')!;
+    const counter = document.getElementById('job-count')!;
+    const pgInfo  = document.getElementById('page-info')!;
+    const btnPrev = document.getElementById('btn-prev') as HTMLButtonElement;
+    const btnNext = document.getElementById('btn-next') as HTMLButtonElement;
+    const cards   = Array.from(grid.querySelectorAll<HTMLElement>('.job-card'));
+
+    const $  = (id: string) => document.getElementById(id)!;
+    const $v = (id: string) => ($( id) as HTMLInputElement | HTMLSelectElement).value;
+
+    function applyFilters(resetPage = true) {
+      if (resetPage) currentPage = 0;
+
+      const keyword  = ($('filter-keyword') as HTMLInputElement).value.toLowerCase().trim();
+      const minScore = parseInt($v('filter-score'));
+      const minPay   = parseInt($v('filter-pay'));
+      const sortBy   = $v('filter-sort');
+      const maxAge   = parseInt($v('filter-recency')); // seconds, 0 = any
+
+      const checkedSources = new Set(
+        Array.from(document.querySelectorAll<HTMLInputElement>('.filter-source:checked')).map(el => el.value)
+      );
+      const checkedSkills = new Set(
+        Array.from(document.querySelectorAll<HTMLInputElement>('.filter-skill:checked')).map(el => el.value)
+      );
+      const skillAny = ($('filter-skill-any') as HTMLInputElement | null)?.checked ?? true;
+      const checkedLocations = new Set(
+        Array.from(document.querySelectorAll<HTMLInputElement>('.filter-location:checked')).map(el => el.value)
+      );
+      const hasLocationFilter = document.querySelectorAll('.filter-location').length > 0;
+
+      const nowSec = Math.floor(Date.now() / 1000);
+
+      let visible = cards.filter(card => {
+        if (parseInt(card.dataset.score!)   < minScore)        return false;
+        if (minPay > 0 && parseInt(card.dataset.pay!) < minPay) return false;
+        if (!checkedSources.has(card.dataset.source!))          return false;
+
+        if (maxAge > 0) {
+          const posted = parseInt(card.dataset.posted ?? '0');
+          if (!posted || nowSec - posted > maxAge) return false;
+        }
+
+        if (hasLocationFilter) {
+          const loc = card.dataset.location || '';
+          const isWorldwide = loc === '';
+          if (isWorldwide) {
+            if (!checkedLocations.has('worldwide')) return false;
+          } else {
+            if (!checkedLocations.has(loc)) return false;
+          }
+        }
+
+        if (checkedSkills.size > 0 && !skillAny) {
+          const jobTags = (card.dataset.tags ?? '').split(',').map(t => t.trim()).filter(Boolean);
+          if (!jobTags.some(t => checkedSkills.has(t))) return false;
+        } else if (checkedSkills.size > 0) {
+          // skillAny = include jobs with no matching skill tag too
+          // only filter if at least one skill checkbox exists and none checked → show all
+        }
+
+        if (keyword) {
+          const hay = `${card.dataset.title} ${card.dataset.company} ${card.dataset.tags}`;
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      visible.sort((a, b) => {
+        if (sortBy === 'pay')  return parseInt(b.dataset.pay!)   - parseInt(a.dataset.pay!);
+        if (sortBy === 'date') return parseInt(b.dataset.posted ?? '0') - parseInt(a.dataset.posted ?? '0');
+        return parseInt(b.dataset.score!) - parseInt(a.dataset.score!);
+      });
+
+      // Pagination
+      const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+      currentPage = Math.min(currentPage, totalPages - 1);
+      const start = currentPage * PAGE_SIZE;
+      const pageSlice = visible.slice(start, start + PAGE_SIZE);
+
+      const pageSet = new Set(pageSlice);
+      cards.forEach(c => { c.dataset.hidden = pageSet.has(c) ? 'false' : 'true'; });
+      pageSlice.forEach(c => grid.appendChild(c));
+
+      counter.textContent = `${visible.length} jobs`;
+      empty.classList.toggle('visible', visible.length === 0);
+
+      // Pagination controls
+      pgInfo.textContent = visible.length > PAGE_SIZE ? `Page ${currentPage + 1} of ${totalPages}` : '';
+      btnPrev.disabled = currentPage === 0;
+      btnNext.disabled = currentPage >= totalPages - 1;
+      document.getElementById('pagination')!.style.display =
+        visible.length > PAGE_SIZE ? 'flex' : 'none';
+
+      // URL sync
+      const p = new URLSearchParams();
+      if (keyword)      p.set('q', keyword);
+      if (minScore > 0) p.set('score', String(minScore));
+      if (minPay > 0)   p.set('pay', String(minPay));
+      if (maxAge > 0)   p.set('recency', String(maxAge));
+      if (sortBy !== 'score') p.set('sort', sortBy);
+      if (currentPage > 0) p.set('page', String(currentPage));
+      history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+    }
+
+    // Pagination buttons
+    btnPrev.addEventListener('click', () => { currentPage--; applyFilters(false); });
+    btnNext.addEventListener('click', () => { currentPage++; applyFilters(false); });
+
+    // Restore from URL
+    const p = new URLSearchParams(location.search);
+    if (p.get('q'))       ($('filter-keyword') as HTMLInputElement).value = p.get('q')!;
+    if (p.get('score'))   ($('filter-score') as HTMLSelectElement).value  = p.get('score')!;
+    if (p.get('pay'))     ($('filter-pay') as HTMLSelectElement).value    = p.get('pay')!;
+    if (p.get('recency')) ($('filter-recency') as HTMLSelectElement).value = p.get('recency')!;
+    if (p.get('sort'))    ($('filter-sort') as HTMLSelectElement).value   = p.get('sort')!;
+    if (p.get('page'))    currentPage = parseInt(p.get('page')!) || 0;
+
+    ['filter-keyword','filter-score','filter-pay','filter-recency','filter-sort'].forEach(id =>
+      $(id).addEventListener('input', () => applyFilters())
+    );
+    document.querySelectorAll('.filter-source, .filter-skill, .filter-location, #filter-skill-any').forEach(el =>
+      el.addEventListener('change', () => applyFilters())
+    );
+
+    $('btn-reset').addEventListener('click', () => {
+      ($('filter-keyword') as HTMLInputElement).value  = '';
+      ($('filter-score') as HTMLSelectElement).value   = '0';
+      ($('filter-pay') as HTMLSelectElement).value     = '0';
+      ($('filter-recency') as HTMLSelectElement).value = '0';
+      ($('filter-sort') as HTMLSelectElement).value    = 'score';
+      document.querySelectorAll<HTMLInputElement>('.filter-source, .filter-skill, .filter-location, #filter-skill-any')
+        .forEach(el => { el.checked = true; });
+      history.replaceState(null, '', location.pathname);
+      applyFilters();
+    });
+
+    applyFilters();
+  </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+---
+import '../styles/global.css';
+
+const data = await import('../../../data/companies.json');
+const companies = data.companies as any[];
+const mySkills = new Set(data.target_skills.map((s: string) => s.toLowerCase()));
+
+// Skill demand: count how often each skill appears across companies
+const skillCount = new Map<string, number>();
+for (const c of companies) {
+  for (const s of c.skills_asked) {
+    const k = s.toLowerCase();
+    skillCount.set(k, (skillCount.get(k) ?? 0) + 1);
+  }
+}
+const topSkills = [...skillCount.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 16);
+const maxCount = topSkills[0]?.[1] ?? 1;
+
+// Sort companies by fit_score desc
+const sorted = [...companies].sort((a, b) => b.fit_score - a.fit_score);
+
+function haveSkill(s: string) { return mySkills.has(s.toLowerCase()); }
+function freqColor(f: string) {
+  return f === 'frequent' ? '#22c55e' : f === 'moderate' ? '#eab308' : '#94A3B8';
+}
+---
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Companies — Job Hunter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="co-layout">
+    <header>
+      <h1>Job <span>Hunter</span></h1>
+      <span style="font-size:.78rem;color:var(--ink-muted)">Kenya Tech Radar</span>
+      <nav>
+        <a href="/">Jobs</a>
+        <a href="/companies" class="active">Companies</a>
+        <a href="/projects">Projects</a>
+      </nav>
+      <span class="job-count">{companies.length} companies tracked</span>
+    </header>
+
+    <div class="co-body">
+      <!-- Skill demand panel -->
+      <section class="skill-panel">
+        <h2 class="panel-title">Skill Demand — Kenya Tech</h2>
+        <p class="panel-sub">Frequency across {companies.length} tracked companies. <span style="color:var(--green)">Green</span> = you have it.</p>
+        <div class="skill-bars">
+          {topSkills.map(([skill, count]) => (
+            <div class="skill-bar-row">
+              <span class={`skill-label ${haveSkill(skill) ? 'have' : 'gap'}`}>{skill}</span>
+              <div class="skill-bar-track">
+                <div
+                  class={`skill-bar-fill ${haveSkill(skill) ? 'have' : 'gap'}`}
+                  style={`width:${Math.round(count / maxCount * 100)}%`}
+                ></div>
+              </div>
+              <span class="skill-count">{count}</span>
+            </div>
+          ))}
+        </div>
+        <div class="skill-legend">
+          <span><span class="dot green"></span> You have it</span>
+          <span><span class="dot amber"></span> Learn this</span>
+        </div>
+      </section>
+
+      <!-- Company cards -->
+      <section class="companies-section">
+        <h2 class="panel-title">Companies by Fit Score</h2>
+        <div class="co-grid">
+          {sorted.map(c => {
+            const have = c.tech_stack.filter((s: string) => haveSkill(s));
+            const learn = c.tech_stack.filter((s: string) => !haveSkill(s));
+            const scoreClass = c.fit_score >= 8 ? 'high' : c.fit_score >= 6 ? 'medium' : 'low';
+            return (
+              <article class="co-card">
+                <div class="co-card__header">
+                  <div>
+                    <div class="co-name">{c.name}</div>
+                    <div class="co-meta">
+                      <span class="tag source">{c.type}</span>
+                      <span class="tag">{c.size}</span>
+                      <span class="freq-badge" style={`color:${freqColor(c.hire_frequency)}`}>
+                        ● {c.hire_frequency}
+                      </span>
+                    </div>
+                  </div>
+                  <div class={`score-ring ${scoreClass}`}>{c.fit_score}</div>
+                </div>
+
+                <p class="co-notes">{c.notes}</p>
+
+                <div class="co-roles">
+                  {c.target_roles.map((r: string) => <span class="role-chip">{r}</span>)}
+                </div>
+
+                <div class="co-stack">
+                  <span class="stack-label">Stack:</span>
+                  {have.map((s: string) => <span class="tag have-tag">{s}</span>)}
+                  {learn.map((s: string) => <span class="tag learn-tag">{s}</span>)}
+                </div>
+
+                <div class="co-links">
+                  <a href={c.career_page} target="_blank" rel="noopener">Career page ↗</a>
+                  <a href={c.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+                  <a href={`/?q=${encodeURIComponent(c.name)}`}>See jobs ↗</a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

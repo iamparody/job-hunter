@@ -1,0 +1,109 @@
+---
+interface Props {
+  sources: string[];
+  locations: string[];
+  skills: string[];
+  hasWorldwide: boolean;
+}
+const { sources, locations, skills, hasWorldwide } = Astro.props;
+---
+
+<aside>
+  <section>
+    <h2>Search</h2>
+    <input type="text" id="filter-keyword" placeholder="Title, company, tag…" autocomplete="off" />
+  </section>
+
+  <section>
+    <h2>Min Score</h2>
+    <select id="filter-score">
+      <option value="0" selected>Any</option>
+      <option value="4">4+</option>
+      <option value="5">5+</option>
+      <option value="6">6+</option>
+      <option value="7">7+</option>
+    </select>
+  </section>
+
+  <section>
+    <h2>Min Pay</h2>
+    <select id="filter-pay">
+      <option value="0">Any</option>
+      <option value="20">$20+/hr</option>
+      <option value="30">$30+/hr</option>
+      <option value="50">$50+/hr</option>
+      <option value="100">$100+/hr</option>
+    </select>
+  </section>
+
+  <section>
+    <h2>Posted</h2>
+    <select id="filter-recency">
+      <option value="0">Any time</option>
+      <option value="86400">Last 24h</option>
+      <option value="604800">Last 7 days</option>
+      <option value="2592000">Last 30 days</option>
+    </select>
+  </section>
+
+  {skills.length > 0 && (
+    <section>
+      <h2>Skills</h2>
+      <div class="checkbox-group scrollable">
+        {skills.map(s => (
+          <label>
+            <input type="checkbox" class="filter-skill" value={s} checked />
+            {s}
+          </label>
+        ))}
+        <label class="show-all-label">
+          <input type="checkbox" id="filter-skill-any" checked />
+          <em>Any / unlisted</em>
+        </label>
+      </div>
+    </section>
+  )}
+
+  {(locations.length > 0 || hasWorldwide) && (
+    <section>
+      <h2>Location</h2>
+      <div class="checkbox-group scrollable">
+        {hasWorldwide && (
+          <label>
+            <input type="checkbox" class="filter-location" value="worldwide" checked />
+            Worldwide
+          </label>
+        )}
+        {locations.map(l => (
+          <label>
+            <input type="checkbox" class="filter-location" value={l.toLowerCase()} checked />
+            {l}
+          </label>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section>
+    <h2>Source</h2>
+    <div class="checkbox-group">
+      {sources.map(s => (
+        <label>
+          <input type="checkbox" class="filter-source" value={s} checked />
+          {s}
+        </label>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>Sort By</h2>
+    <select id="filter-sort">
+      <option value="score">Score</option>
+      <option value="pay">Pay</option>
+      <option value="date">Date</option>
+    </select>
+  </section>
+
+  <button class="btn-reset" id="btn-reset">Reset filters</button>
+</aside>
