@@ -123,44 +123,32 @@
 ---
 
 ## Phase 6 — Meetup Finder
-Sources: Eventbrite API (free, stable) + Luma via Firecrawl. LinkedIn dropped (auth wall).
+Sources: Luma + Tech Group Kenya (aggregates Eventbrite+Luma+organizer pages). LinkedIn/Meetup.com dropped.
 
-- [ ] `scraper/scrapers/eventbrite.py` — REST API, search by city (Nairobi) + category (technology), upcoming only
-  - auth: free API key at eventbrite.com/platform
-  - fields: title, description, url, start_date, venue, is_online, is_free, organizer
-  - failure point: key expiry → store as `EVENTBRITE_API_KEY` secret
-- [ ] `scraper/scrapers/luma.py` — Firecrawl scrape of lu.ma/nairobi discovery page
-  - failure point: layout changes → silent zero results (caught by source count check)
-- [ ] `scraper/core/db.py` — add `events` table (separate from jobs)
-  - dedup key: `sha256(title + start_date + venue)`
-  - fields: id, title, description, url, start_date, venue, is_online, is_free, source, fetched_at
-  - add expiry: skip events where `start_date < now()`
-- [ ] Relevance scoring for events (0–10)
-  - keyword match: python, data, AI, ML, engineering, cloud, devops → +2 each (cap at 6)
-  - is_free → +2
-  - is_online → +1 (lower than in-person for networking goal)
-  - within 7 days → +2, within 30 days → +1
-- [ ] Export `data/events.json` alongside `jobs.json` in main.py
-- [ ] `web/src/pages/meetups.astro` — date-sorted cards, free/paid filter, online/in-person filter, score filter
-- [ ] Add Meetups link to nav (Jobs · Companies · Projects · Meetups)
-- [ ] Add `EVENTBRITE_API_KEY` to `.env.example` and GitHub Secrets
+- [x] `scraper/scrapers/luma.py` — `__NEXT_DATA__` scrape, no auth needed, 4 Nairobi events
+- [x] `scraper/scrapers/techgroupkenya.py` — plain HTML, `<a class="event-card">`, 7 tech events, RELEVANT_CATS filter
+- [x] `scraper/core/db.py` — `events` table added; dedup key `sha256(title+start_at+venue)`
+- [x] Relevance scoring for events (0–10) — keyword match, is_free, is_online, days_until
+- [x] Export `data/events.json` from in-memory run (expired events auto-drop on export)
+- [x] Jobs also export from in-memory run — removed listings drop off after next scrape
+- [x] `web/src/pages/meetups.astro` — date-sorted cards, keyword/score/recency/type/cost/source filters
+- [x] Nav updated across all pages: Jobs · Companies · Projects · Meetups
+- [-] Eventbrite API — 504 on signup day, revisit when back up; TGK already aggregates it
+- [-] `EVENTBRITE_API_KEY` — skipped, TGK covers Eventbrite listings
 
 ---
 
 ## Phase 7 — Telegram Notifications
-No persistent state needed — time-window approach avoids stale DB problem on Actions.
 
-- [ ] Create Telegram bot via @BotFather → save token as `TELEGRAM_BOT_TOKEN`
-- [ ] Get chat_id: send /start to bot, call getUpdates → save as `TELEGRAM_CHAT_ID`
-- [ ] `scraper/core/notify.py` — Telegram digest sender
-  - jobs digest: jobs fetched in last 26h with score ≥ 7, max 10 per message
-  - meetups digest: events starting within 7 days, sorted by date
-  - message format: score badge + title + pay/free + source + link
-  - split at 10 items to stay under 4096 char Telegram limit
-  - failure point: HTTP error from Telegram API → log and continue, don't crash scraper
-- [ ] Wire into `scraper/main.py` — call notify after export, only if new content exists
-- [ ] Sunday weekly summary: top 5 jobs (by score) + all upcoming meetups that week
-- [ ] Add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` to GitHub Secrets
+- [x] Bot created — @JobHuntParodyBot
+- [x] `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` saved to `.env` and GitHub Secrets
+- [x] `scraper/core/notify.py` — jobs digest (score ≥ 7) + events digest (within 7 days) + Sunday weekly summary
+  - time-window approach (26h lookback) — no persistent state needed, works on fresh Actions DB
+  - splits at 10 items per message to stay under Telegram 4096 char limit
+  - never raises — logs error and continues
+- [x] Wired into `scraper/main.py` — runs after export; Sunday triggers weekly summary
+- [x] GitHub Actions workflow updated — `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` passed as env vars
+- [x] `data/events.json` committed alongside `jobs.json` on each Actions run
 
 ---
 
@@ -168,15 +156,15 @@ No persistent state needed — time-window approach avoids stale DB problem on A
 Two separate features. PWA is easy. Browser push requires a backend.
 
 ### PWA (installable app) — no backend needed
-- [ ] Install `@vite-pwa/astro` integration
-- [ ] `web/public/manifest.json` — name, icons (192px + 512px), theme_color, display: standalone
-- [ ] Generate PWA icons (192 and 512px versions of the Job Hunter logo)
-- [ ] Service worker: cache app shell (HTML, CSS, JS) for offline load
-  - strategy: network-first for jobs.json (always fresh), cache-first for static assets
-  - failure point: stale service worker serves old UI after deploy → set `updateOnReload: true` in dev
-- [ ] Add install prompt banner in the UI (shows only when `beforeinstallprompt` fires)
-- [ ] Test: Android Chrome install + iOS Safari "Add to Home Screen"
-  - iOS caveat: requires iOS 16.4+, only works after Add to Home Screen
+- [x] `@vite-pwa/astro` installed and wired into `astro.config.mjs`
+- [x] Manifest — name, short_name, icons, theme_color `#0F172A`, display: standalone
+- [x] Icons generated — 192px and 512px (`web/public/icons/`)
+- [x] Service worker — network-first for pages/data, cache-first for static assets; 13 entries precached
+- [x] `Nav.astro` component — shared across all 4 pages, eliminates nav duplication
+- [x] Install button — visible by default in header; hides if running standalone
+  - Android Chrome: fires native install prompt
+  - iOS Safari: shows "Share → Add to Home Screen" instructions (no native API available)
+- [x] Responsive header — nav scrolls horizontally on mobile <600px, no overflow
 
 ### Browser Push Notifications — requires Supabase migration first
 - [ ] Migrate jobs/events DB to Supabase (prerequisite — enables persistent subscription storage)
@@ -187,6 +175,15 @@ Two separate features. PWA is easy. Browser push requires a backend.
 - [ ] GitHub Actions webhook step: after scrape, POST to `/api/notify` to trigger push sends
 - [ ] Service worker push handler: show notification with title, score, link on receive
 - [ ] Permission prompt in UI: shown after user has visited 3+ times (not on first load)
+
+---
+
+## Phase 9 — Projects Page: Task Steps
+Add real, actionable task breakdowns to each project card on the Projects page.
+
+- [ ] Define task-step schema in `data/projects.json` — e.g. `steps: [{label, status, notes}]`
+- [ ] Render steps as a checklist inside each project card (`proj-card`)
+- [ ] Style: collapsible or inline list, consistent with existing card layout
 
 ---
 
