@@ -1,4 +1,5 @@
 ---
+import Nav from '../components/Nav.astro';
 import '../styles/global.css';
 
 const { projects } = await import('../../../data/projects.json');
@@ -29,17 +30,7 @@ const statusColor: Record<string, string> = {
 </head>
 <body>
   <div class="co-layout">
-    <header>
-      <h1>Job <span>Hunter</span></h1>
-      <span style="font-size:.78rem;color:var(--ink-muted)">Project Tracker</span>
-      <nav>
-        <a href="/">Jobs</a>
-        <a href="/companies">Companies</a>
-        <a href="/projects" class="active">Projects</a>
-        <a href="/meetups">Meetups</a>
-      </nav>
-      <span class="job-count">{projects.length} projects</span>
-    </header>
+    <Nav active="projects" subtitle="Project Tracker" count={`${projects.length} projects`} />
 
     <div class="proj-body">
 

@@ -1,6 +1,7 @@
 ---
 import JobCard from '../components/JobCard.astro';
 import FilterSidebar from '../components/FilterSidebar.astro';
+import Nav from '../components/Nav.astro';
 import '../styles/global.css';
 
 const data = await import('../../../data/jobs.json');
@@ -39,17 +40,7 @@ const hasWorldwide = jobs.some((j: any) => !j.location);
 </head>
 <body>
   <div class="layout">
-    <header>
-      <h1>Job <span>Hunter</span></h1>
-      <span style="font-size:.78rem;color:var(--ink-muted)">Updated {generated}</span>
-      <nav>
-        <a href="/" class="active">Jobs</a>
-        <a href="/companies">Companies</a>
-        <a href="/projects">Projects</a>
-        <a href="/meetups">Meetups</a>
-      </nav>
-      <span class="job-count" id="job-count">{jobs.length} jobs</span>
-    </header>
+    <Nav active="jobs" subtitle={`Updated ${generated}`} count={`${jobs.length} jobs`} />
 
     <FilterSidebar sources={sources} locations={locations} skills={skills} hasWorldwide={hasWorldwide} />
 
@@ -88,7 +79,7 @@ const hasWorldwide = jobs.some((j: any) => !j.location);
 
     const grid    = document.getElementById('jobs-grid')!;
     const empty   = document.getElementById('empty-state')!;
-    const counter = document.getElementById('job-count')!;
+    const counter = document.getElementById('nav-count')!;
     const pgInfo  = document.getElementById('page-info')!;
     const btnPrev = document.getElementById('btn-prev') as HTMLButtonElement;
     const btnNext = document.getElementById('btn-next') as HTMLButtonElement;

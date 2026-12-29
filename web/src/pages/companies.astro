@@ -1,4 +1,5 @@
 ---
+import Nav from '../components/Nav.astro';
 import '../styles/global.css';
 
 const data = await import('../../../data/companies.json');
@@ -38,17 +39,7 @@ function freqColor(f: string) {
 </head>
 <body>
   <div class="co-layout">
-    <header>
-      <h1>Job <span>Hunter</span></h1>
-      <span style="font-size:.78rem;color:var(--ink-muted)">Kenya Tech Radar</span>
-      <nav>
-        <a href="/">Jobs</a>
-        <a href="/companies" class="active">Companies</a>
-        <a href="/projects">Projects</a>
-        <a href="/meetups">Meetups</a>
-      </nav>
-      <span class="job-count">{companies.length} companies tracked</span>
-    </header>
+    <Nav active="companies" subtitle="Kenya Tech Radar" count={`${companies.length} companies`} />
 
     <div class="co-body">
       <!-- Skill demand panel -->

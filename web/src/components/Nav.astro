@@ -1,0 +1,53 @@
+---
+interface Props {
+  active: 'jobs' | 'companies' | 'projects' | 'meetups';
+  count?: string;
+  subtitle?: string;
+}
+const { active, count, subtitle } = Astro.props;
+---
+
+<header>
+  <div class="nav-brand">
+    <h1>Job <span>Hunter</span></h1>
+    {subtitle && <span class="nav-sub">{subtitle}</span>}
+  </div>
+
+  <nav>
+    <a href="/"         class={active === 'jobs'      ? 'active' : ''}>Jobs</a>
+    <a href="/companies" class={active === 'companies' ? 'active' : ''}>Companies</a>
+    <a href="/projects"  class={active === 'projects'  ? 'active' : ''}>Projects</a>
+    <a href="/meetups"   class={active === 'meetups'   ? 'active' : ''}>Meetups</a>
+  </nav>
+
+  <div class="nav-right">
+    {count && <span class="job-count" id="nav-count">{count}</span>}
+    <button class="btn-install" id="btn-install" aria-label="Install app">
+      ↓ Install
+    </button>
+  </div>
+</header>
+
+<script>
+  // PWA install prompt
+  let deferredPrompt: any = null;
+  const btn = document.getElementById('btn-install') as HTMLButtonElement;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    btn.style.display = 'flex';
+  });
+
+  btn?.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') btn.style.display = 'none';
+    deferredPrompt = null;
+  });
+
+  // hide if already installed
+  window.addEventListener('appinstalled', () => { btn.style.display = 'none'; });
+  if (window.matchMedia('(display-mode: standalone)').matches) btn.style.display = 'none';
+</script>
