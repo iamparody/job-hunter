@@ -4,6 +4,28 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS events (
+    id               TEXT PRIMARY KEY,
+    title            TEXT NOT NULL,
+    description      TEXT,
+    url              TEXT NOT NULL,
+    start_at         TEXT,
+    end_at           TEXT,
+    venue            TEXT,
+    city             TEXT,
+    is_online        INTEGER DEFAULT 0,
+    is_free          INTEGER DEFAULT 1,
+    price            REAL,
+    spots_remaining  INTEGER,
+    organizer        TEXT,
+    category         TEXT,
+    source           TEXT NOT NULL,
+    fetched_at       TEXT NOT NULL,
+    score            INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_events_start  ON events (start_at ASC);
+CREATE INDEX IF NOT EXISTS idx_events_source ON events (source);
+
 CREATE TABLE IF NOT EXISTS jobs (
     id          TEXT PRIMARY KEY,
     title       TEXT NOT NULL,
@@ -57,6 +79,48 @@ def upsert_jobs(conn: sqlite3.Connection, jobs: list[dict]) -> int:
     conn.executemany(sql, rows)
     conn.commit()
     return len(rows)
+
+
+def upsert_events(conn: sqlite3.Connection, events: list[dict]) -> int:
+    sql = """
+    INSERT INTO events (id, title, description, url, start_at, end_at, venue, city,
+                        is_online, is_free, price, spots_remaining, organizer,
+                        category, source, fetched_at, score)
+    VALUES (:id, :title, :description, :url, :start_at, :end_at, :venue, :city,
+            :is_online, :is_free, :price, :spots_remaining, :organizer,
+            :category, :source, :fetched_at, :score)
+    ON CONFLICT(id) DO UPDATE SET
+        fetched_at      = excluded.fetched_at,
+        score           = excluded.score,
+        spots_remaining = excluded.spots_remaining
+    """
+    conn.executemany(sql, events)
+    conn.commit()
+    return len(events)
+
+
+def write_jobs_json(jobs: list[dict], json_path: str) -> None:
+    """Write jobs from the current run to JSON (sorted by score desc)."""
+    sorted_jobs = sorted(jobs, key=lambda j: j.get("score", 0), reverse=True)
+    Path(json_path).parent.mkdir(parents=True, exist_ok=True)
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(
+            {"generated_at": datetime.now(timezone.utc).isoformat(), "jobs": sorted_jobs},
+            f, indent=2,
+        )
+
+
+def write_events_json(events: list[dict], json_path: str) -> None:
+    """Write upcoming events from the current run to JSON (sorted by start_at asc)."""
+    now = datetime.now(timezone.utc).isoformat()
+    upcoming = [e for e in events if (e.get("start_at") or "") >= now[:10]]
+    upcoming.sort(key=lambda e: e.get("start_at") or "")
+    Path(json_path).parent.mkdir(parents=True, exist_ok=True)
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(
+            {"generated_at": datetime.now(timezone.utc).isoformat(), "events": upcoming},
+            f, indent=2,
+        )
 
 
 def export_json(conn: sqlite3.Connection, json_path: str, limit: int = 500) -> None:

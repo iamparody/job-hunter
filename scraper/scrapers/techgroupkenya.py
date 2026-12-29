@@ -6,6 +6,13 @@ from datetime import datetime, timezone
 BASE = "https://events.techgroupkenya.co.ke"
 _HEADERS = {"User-Agent": "Mozilla/5.0"}
 
+TECH_KW = {
+    "tech", "data", "ai", "ml", "python", "engineering", "developer", "software",
+    "cloud", "devops", "startup", "analytics", "machine learning", "llm", "nlp",
+    "kubernetes", "docker", "hackathon", "fintech", "api", "open source", "web3",
+    "blockchain", "product", "design", "backend", "frontend", "fullstack",
+}
+
 # categories that are relevant — TGK uses these exact strings
 RELEVANT_CATS = {
     "artificial intelligence & data",
@@ -20,6 +27,22 @@ RELEVANT_CATS = {
     "data science",
     "iot & hardware",
 }
+
+
+def _score(ev: dict) -> int:
+    text = (ev["title"] + " " + (ev["description"] or "") + " " + ev.get("category", "")).lower()
+    pts = min(sum(1 for kw in TECH_KW if kw in text) * 2, 6)
+    if ev["is_free"]:
+        pts += 2
+    if ev["is_online"]:
+        pts += 1
+    try:
+        start = datetime.fromisoformat(ev["start_at"].replace("Z", "+00:00"))
+        days = (start - datetime.now(timezone.utc)).days
+        pts += 2 if days <= 7 else (1 if days <= 30 else 0)
+    except Exception:
+        pass
+    return min(pts, 10)
 
 
 def _parse_date(text: str) -> str | None:
@@ -78,7 +101,7 @@ def _scrape_page(url: str) -> list[dict]:
             except Exception:
                 pass
 
-        results.append({
+        rec = {
             "id":          hashlib.sha256(f"{title}{start_at}{location}".encode()).hexdigest()[:16],
             "title":       title,
             "description": "",
@@ -95,7 +118,9 @@ def _scrape_page(url: str) -> list[dict]:
             "category":    category,
             "source":      "techgroupkenya",
             "fetched_at":  now_iso,
-        })
+        }
+        rec["score"] = _score(rec)
+        results.append(rec)
 
     return results
 

@@ -83,6 +83,7 @@ def _parse(url: str) -> list[dict]:
             "price":            ticket.get("price"),
             "spots_remaining":  ticket.get("spots_remaining"),
             "organizer":        hosts[0].get("name", "") if hosts else "",
+            "category":         "",
             "source":           "luma",
             "fetched_at":       now_iso,
         }

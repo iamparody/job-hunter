@@ -12,7 +12,7 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
-from scraper.core.db import init_db, upsert_jobs, export_json
+from scraper.core.db import init_db, upsert_jobs, upsert_events, write_jobs_json, write_events_json
 from scraper.core.score import score, parse_pay
 from scraper.scrapers import (
     himalayas,
@@ -24,11 +24,19 @@ from scraper.scrapers import (
     oneforma,
     aggregators,
     proz,
+    luma,
+    techgroupkenya,
 )
 
-DB_PATH       = "data/jobs.db"
-JSON_PATH     = "data/jobs.json"
-LAST_RUN_PATH = "data/last_run.json"
+DB_PATH         = "data/jobs.db"
+JSON_PATH       = "data/jobs.json"
+EVENTS_JSON_PATH = "data/events.json"
+LAST_RUN_PATH   = "data/last_run.json"
+
+EVENT_SCRAPERS = [
+    ("luma",           luma.scrape),
+    ("techgroupkenya", techgroupkenya.scrape),
+]
 
 # Sources that consume Firecrawl credits (1 credit each per run)
 FIRECRAWL_SOURCES = {"problogger", "mercor", "oneforma", "aggregators"}
@@ -71,7 +79,9 @@ def run(fast: bool = False, weekly: bool = False):
 
     conn = init_db(DB_PATH)
     total_new = 0
-    errors = []
+    errors     = []
+    run_jobs:  list[dict] = []
+    run_events: list[dict] = []
 
     for name, fetch_fn in SCRAPERS:
         # --fast: skip Firecrawl; default: skip low-yield weekly scrapers unless --weekly
@@ -103,6 +113,7 @@ def run(fast: bool = False, weekly: bool = False):
 
             n = upsert_jobs(conn, jobs)
             total_new += n
+            run_jobs.extend(jobs)
             elapsed = round(time.time() - t0, 1)
             scores = [j["score"] for j in jobs] or [0]
             print(f"  [{name}] {n} jobs  score {min(scores)}–{max(scores)}  ({elapsed}s)")
@@ -116,11 +127,29 @@ def run(fast: bool = False, weekly: bool = False):
 
         time.sleep(1)
 
-    export_json(conn, JSON_PATH)
+    # ── events ──────────────────────────────────────────────────────────
+    print("\nEvents:")
+    for name, scrape_fn in EVENT_SCRAPERS:
+        try:
+            t0 = time.time()
+            events = scrape_fn()
+            upsert_events(conn, events)
+            run_events.extend(events)
+            elapsed = round(time.time() - t0, 1)
+            print(f"  [{name}] {len(events)} events ({elapsed}s)")
+        except Exception as e:
+            errors.append((name, str(e)))
+            print(f"  [{name}] FAILED — {e}")
+        time.sleep(1)
+
+    # ── export ──────────────────────────────────────────────────────────
+    # Export only from this run — expired/removed listings naturally drop off
+    write_jobs_json(run_jobs, JSON_PATH)
+    write_events_json(run_events, EVENTS_JSON_PATH)
     _save_last_run(last_run)
 
     elapsed_total = round((datetime.now(timezone.utc) - now).total_seconds(), 1)
-    print(f"\nDone — {total_new} jobs upserted, exported to {JSON_PATH} ({elapsed_total}s)")
+    print(f"\nDone — {total_new} jobs, {len(run_events)} events exported ({elapsed_total}s)")
 
     if errors:
         print(f"\nFailed scrapers ({len(errors)}):")
