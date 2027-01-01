@@ -2,5 +2,4 @@ requests~=2.32
 feedparser~=6.0
 beautifulsoup4~=4.12
 lxml~=5.3
-firecrawl-py~=2.0
 python-dotenv~=1.0
