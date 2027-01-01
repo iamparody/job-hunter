@@ -4,7 +4,7 @@
       "id": "drug-safety-watch",
       "title": "Drug Safety Watch",
       "category": "data-engineering",
-      "status": "building",
+      "status": "complete",
       "github": "https://github.com/iamparody/drug-safety-watch",
       "domain": "Pharmacovigilance / Public Health",
       "business_problem": "Pharmaceutical safety officers need to know which drugs are generating serious adverse events, in which patient profiles, and whether trends are worsening — but the FDA publishes FAERS data as nested JSON with coded fields and dirty drug names that no analyst can query directly.",
@@ -19,7 +19,14 @@
         "Idempotent writes — same day re-run overwrites, never duplicates",
         "Rejected record lineage — failed quality checks land in silver/rejected/ with reason"
       ],
-      "skills_demonstrated": ["Data pipeline engineering", "dbt modeling", "Airflow orchestration", "Data quality design", "API ingestion at scale"]
+      "skills_demonstrated": ["Data pipeline engineering", "dbt modeling", "Airflow orchestration", "Data quality design", "API ingestion at scale"],
+      "steps": [
+        { "label": "Bootstrap Airflow DAGs and project scaffold", "status": "done" },
+        { "label": "OpenFDA API ingestion → S3 bronze (raw, immutable)", "status": "done" },
+        { "label": "dbt silver layer: clean, flatten, deduplicate FAERS", "status": "done" },
+        { "label": "DuckDB gold marts: drug-level adverse event counts", "status": "done" },
+        { "label": "pytest coverage: quality checks and rejected-record lineage", "status": "done" }
+      ]
     },
     {
       "id": "hybrid-rag",
@@ -41,7 +48,15 @@
         "Query expansion — rewrite short queries before retrieval",
         "Ragas-based eval gate — no regression on faithfulness or relevance"
       ],
-      "skills_demonstrated": ["RAG architecture", "Information retrieval", "Embedding pipelines", "LLM evaluation", "Production API design"]
+      "skills_demonstrated": ["RAG architecture", "Information retrieval", "Embedding pipelines", "LLM evaluation", "Production API design"],
+      "steps": [
+        { "label": "Index document corpus with dense embeddings (ChromaDB)", "status": "todo" },
+        { "label": "BM25 sparse index via rank_bm25", "status": "todo" },
+        { "label": "Reciprocal Rank Fusion (RRF) for result merging", "status": "todo" },
+        { "label": "Cross-encoder re-ranking pass", "status": "todo" },
+        { "label": "Ragas eval gate: faithfulness + answer relevance", "status": "todo" },
+        { "label": "FastAPI endpoint with source citations", "status": "todo" }
+      ]
     },
     {
       "id": "eval-generator",
@@ -62,7 +77,14 @@
         "Regression baseline — first run sets the floor, subsequent runs tracked against it",
         "Adversarial probing — deliberate hallucination traps in generated questions"
       ],
-      "skills_demonstrated": ["LLM evaluation methodology", "Synthetic data generation", "MLOps tracking", "Quality assurance pipeline design"]
+      "skills_demonstrated": ["LLM evaluation methodology", "Synthetic data generation", "MLOps tracking", "Quality assurance pipeline design"],
+      "steps": [
+        { "label": "Synthetic QA pair generation from corpus (LLM)", "status": "todo" },
+        { "label": "Adversarial question generation (hallucination probes)", "status": "todo" },
+        { "label": "LLM-as-judge scoring: faithfulness, relevance, completeness", "status": "todo" },
+        { "label": "MLflow metric tracking and regression baseline", "status": "todo" },
+        { "label": "CI integration: eval runs on every RAG change", "status": "todo" }
+      ]
     },
     {
       "id": "agent-orchestration",
@@ -106,7 +128,15 @@
           "description": "Agents don't bulk-load context — each step retrieves only what that step needs. Context window budget managed per step: retrieved chunks scored and trimmed before passing to LLM. Retrieval quality gate: if top-k similarity score below threshold, agent requests clarification rather than reasoning over low-confidence context."
         }
       ],
-      "skills_demonstrated": ["Agent architecture", "LangGraph state machines", "Tool use design", "Multi-agent coordination", "Fault-tolerant workflow design", "LLMOps", "Observability"]
+      "skills_demonstrated": ["Agent architecture", "LangGraph state machines", "Tool use design", "Multi-agent coordination", "Fault-tolerant workflow design", "LLMOps", "Observability"],
+      "steps": [
+        { "label": "LangGraph state machine: supervisor + specialist subgraphs", "status": "todo" },
+        { "label": "Tool registry with Pydantic-validated I/O", "status": "todo" },
+        { "label": "Role-based tool allowlist (RBAC)", "status": "todo" },
+        { "label": "OpenTelemetry tracing: workflow → agent → tool → LLM", "status": "todo" },
+        { "label": "Human-in-the-loop checkpoint before final output", "status": "todo" },
+        { "label": "Redis state persistence for fault-tolerant resume", "status": "todo" }
+      ]
     },
     {
       "id": "semantic-cache",
@@ -128,7 +158,14 @@
         "Cache warming — pre-populate with high-frequency patterns at startup",
         "Prometheus metrics — hit rate, latency p50/p95, cost delta tracked"
       ],
-      "skills_demonstrated": ["LLMOps", "Caching architecture", "Cost engineering", "Observability", "Middleware design"]
+      "skills_demonstrated": ["LLMOps", "Caching architecture", "Cost engineering", "Observability", "Middleware design"],
+      "steps": [
+        { "label": "Exact-match cache tier (Redis hash, O(1))", "status": "todo" },
+        { "label": "Semantic similarity tier (ChromaDB + sentence-transformers)", "status": "todo" },
+        { "label": "Configurable similarity threshold (0.90–0.96)", "status": "todo" },
+        { "label": "TTL segmentation per query type", "status": "todo" },
+        { "label": "Prometheus metrics: hit rate, latency, cost delta", "status": "todo" }
+      ]
     },
     {
       "id": "text-to-sql-guardrails",
@@ -150,7 +187,14 @@
         "Dual-model fallback — secondary model retries on primary parse failure",
         "Immutable audit log — every query, SQL, user, and timestamp persisted"
       ],
-      "skills_demonstrated": ["AI safety design", "SQL parsing", "Structured output", "Audit and compliance", "LLM product engineering"]
+      "skills_demonstrated": ["AI safety design", "SQL parsing", "Structured output", "Audit and compliance", "LLM product engineering"],
+      "steps": [
+        { "label": "Schema-aware SQL generation (LLM + permitted tables only)", "status": "todo" },
+        { "label": "SQLGlot DML blocker (INSERT/UPDATE/DELETE/DROP)", "status": "todo" },
+        { "label": "PII column masking on query result", "status": "todo" },
+        { "label": "Dual-model fallback on primary parse failure", "status": "todo" },
+        { "label": "Immutable audit log: query, SQL, user, timestamp", "status": "todo" }
+      ]
     }
   ]
 }

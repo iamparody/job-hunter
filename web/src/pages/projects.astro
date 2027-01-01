@@ -68,6 +68,25 @@ const statusColor: Record<string, string> = {
                 <p>{p.product}</p>
               </div>
 
+              {p.steps && p.steps.length > 0 && (
+                <details class="proj-steps">
+                  <summary class="proj-steps-toggle">
+                    Task steps
+                    <span class="steps-summary">
+                      {p.steps.filter((s: any) => s.status === 'done').length}/{p.steps.length} done
+                    </span>
+                  </summary>
+                  <ul class="step-list">
+                    {p.steps.map((s: any) => (
+                      <li class={`step-item step-${s.status}`}>
+                        <span class="step-dot" />
+                        {s.label}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+
               <div class="proj-patterns">
                 <span class="field-label">Design patterns</span>
                 <ul>
@@ -153,6 +172,25 @@ const statusColor: Record<string, string> = {
                   <span class="field-label">Outcome</span>
                   <p>{p.outcome}</p>
                 </div>
+              )}
+
+              {p.steps && p.steps.length > 0 && (
+                <details class="proj-steps">
+                  <summary class="proj-steps-toggle">
+                    Task steps
+                    <span class="steps-summary">
+                      {p.steps.filter((s: any) => s.status === 'done').length}/{p.steps.length} done
+                    </span>
+                  </summary>
+                  <ul class="step-list">
+                    {p.steps.map((s: any) => (
+                      <li class={`step-item step-${s.status}`}>
+                        <span class="step-dot" />
+                        {s.label}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               )}
 
               <div class="proj-patterns">

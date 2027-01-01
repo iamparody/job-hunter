@@ -15,5 +15,5 @@ def scrape(url: str) -> str:
     if not key:
         raise EnvironmentError("FIRECRAWL_API_KEY not set in .env")
     app = FirecrawlApp(api_key=key)
-    result = app.scrape(url, formats=["markdown"])
-    return result.markdown or ""
+    result = app.scrape_url(url, params={"formats": ["markdown"]})
+    return result.get("markdown") or ""
