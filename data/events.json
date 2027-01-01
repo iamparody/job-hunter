@@ -1,44 +1,6 @@
 {
-  "generated_at": "2026-12-29T17:47:46.843622+00:00",
+  "generated_at": "2027-01-01T18:20:40.648320+00:00",
   "events": [
-    {
-      "id": "dbaa4d4ad600787e",
-      "title": "Claude Impact Lab: Season Finale",
-      "description": "",
-      "url": "https://events.techgroupkenya.co.ke/events/TGK26LP3HP/claude-impact-lab-season-finale/",
-      "start_at": "2026-12-31T00:00:00+00:00",
-      "end_at": "",
-      "venue": "Nairobi",
-      "city": "Nairobi",
-      "is_online": false,
-      "is_free": true,
-      "price": null,
-      "spots_remaining": null,
-      "organizer": "",
-      "category": "artificial intelligence & data",
-      "source": "techgroupkenya",
-      "fetched_at": "2026-12-29T17:47:45.775779+00:00",
-      "score": 6
-    },
-    {
-      "id": "3a6bcde89a6014e2",
-      "title": "Grok Bot \u00d7 Grok Build: Year-End Build Night Nairobi",
-      "description": "",
-      "url": "https://events.techgroupkenya.co.ke/events/TGK26LTEG6/grok-bot-x-grok-build-year-end-build-night-nairobi/",
-      "start_at": "2027-01-01T00:00:00+00:00",
-      "end_at": "",
-      "venue": "Nairobi",
-      "city": "Nairobi",
-      "is_online": false,
-      "is_free": true,
-      "price": null,
-      "spots_remaining": null,
-      "organizer": "",
-      "category": "artificial intelligence & data",
-      "source": "techgroupkenya",
-      "fetched_at": "2026-12-29T17:47:45.775779+00:00",
-      "score": 8
-    },
     {
       "id": "fe70d4ea162b55b6",
       "title": "Cinema Experience 6",
@@ -51,11 +13,11 @@
       "is_online": false,
       "is_free": true,
       "price": null,
-      "spots_remaining": 171,
+      "spots_remaining": 131,
       "organizer": "Amos (Guzman) Cheruiyot",
       "category": "",
       "source": "luma",
-      "fetched_at": "2026-12-29T17:47:40.834295+00:00",
+      "fetched_at": "2027-01-01T18:20:34.862502+00:00",
       "score": 4
     },
     {
@@ -70,11 +32,11 @@
       "is_online": false,
       "is_free": true,
       "price": null,
-      "spots_remaining": 54,
+      "spots_remaining": 1,
       "organizer": "Amos (Guzman) Cheruiyot",
       "category": "",
       "source": "luma",
-      "fetched_at": "2026-12-29T17:47:40.834295+00:00",
+      "fetched_at": "2027-01-01T18:20:34.862502+00:00",
       "score": 4
     },
     {
@@ -93,8 +55,8 @@
       "organizer": "",
       "category": "artificial intelligence & data",
       "source": "techgroupkenya",
-      "fetched_at": "2026-12-29T17:47:45.775779+00:00",
-      "score": 8
+      "fetched_at": "2027-01-01T18:20:39.619864+00:00",
+      "score": 9
     },
     {
       "id": "5395e2209c494c9f",
@@ -108,12 +70,31 @@
       "is_online": false,
       "is_free": true,
       "price": null,
-      "spots_remaining": 12,
+      "spots_remaining": 0,
       "organizer": "Ayo-Fisher Oluwapamilerin",
       "category": "",
       "source": "luma",
-      "fetched_at": "2026-12-29T17:47:40.834295+00:00",
-      "score": 5
+      "fetched_at": "2027-01-01T18:20:34.862502+00:00",
+      "score": 6
+    },
+    {
+      "id": "d55aee268073cb28",
+      "title": "n8n Workshop-From Ideas to AI Agents",
+      "description": "",
+      "url": "https://events.techgroupkenya.co.ke/events/TGK26LU0Q5/n8n-workshop-from-ideas-to-ai-agents/",
+      "start_at": "2027-01-12T00:00:00+00:00",
+      "end_at": "",
+      "venue": "Mombasa",
+      "city": "Nairobi",
+      "is_online": false,
+      "is_free": true,
+      "price": null,
+      "spots_remaining": null,
+      "organizer": "",
+      "category": "artificial intelligence & data",
+      "source": "techgroupkenya",
+      "fetched_at": "2027-01-01T18:20:39.619864+00:00",
+      "score": 7
     },
     {
       "id": "bfbd140b16e61451",
@@ -131,7 +112,7 @@
       "organizer": "",
       "category": "artificial intelligence & data",
       "source": "techgroupkenya",
-      "fetched_at": "2026-12-29T17:47:45.775779+00:00",
+      "fetched_at": "2027-01-01T18:20:39.619864+00:00",
       "score": 7
     },
     {
@@ -146,11 +127,11 @@
       "is_online": false,
       "is_free": true,
       "price": null,
-      "spots_remaining": 16,
+      "spots_remaining": 13,
       "organizer": "Malaica Community",
       "category": "",
       "source": "luma",
-      "fetched_at": "2026-12-29T17:47:40.834295+00:00",
+      "fetched_at": "2027-01-01T18:20:34.862502+00:00",
       "score": 3
     },
     {
@@ -169,8 +150,8 @@
       "organizer": "",
       "category": "artificial intelligence & data",
       "source": "techgroupkenya",
-      "fetched_at": "2026-12-29T17:47:45.775779+00:00",
-      "score": 7
+      "fetched_at": "2027-01-01T18:20:39.619864+00:00",
+      "score": 8
     }
   ]
 }
