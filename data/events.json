@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T18:20:40.648320+00:00",
+  "generated_at": "2027-01-02T12:45:27.860519+00:00",
   "events": [
     {
       "id": "fe70d4ea162b55b6",
@@ -13,11 +13,11 @@
       "is_online": false,
       "is_free": true,
       "price": null,
-      "spots_remaining": 131,
+      "spots_remaining": 78,
       "organizer": "Amos (Guzman) Cheruiyot",
       "category": "",
       "source": "luma",
-      "fetched_at": "2027-01-01T18:20:34.862502+00:00",
+      "fetched_at": "2027-01-02T12:45:22.046755+00:00",
       "score": 4
     },
     {
@@ -32,11 +32,11 @@
       "is_online": false,
       "is_free": true,
       "price": null,
-      "spots_remaining": 1,
+      "spots_remaining": 0,
       "organizer": "Amos (Guzman) Cheruiyot",
       "category": "",
       "source": "luma",
-      "fetched_at": "2027-01-01T18:20:34.862502+00:00",
+      "fetched_at": "2027-01-02T12:45:22.046755+00:00",
       "score": 4
     },
     {
@@ -55,7 +55,7 @@
       "organizer": "",
       "category": "artificial intelligence & data",
       "source": "techgroupkenya",
-      "fetched_at": "2027-01-01T18:20:39.619864+00:00",
+      "fetched_at": "2027-01-02T12:45:26.826649+00:00",
       "score": 9
     },
     {
@@ -74,7 +74,7 @@
       "organizer": "Ayo-Fisher Oluwapamilerin",
       "category": "",
       "source": "luma",
-      "fetched_at": "2027-01-01T18:20:34.862502+00:00",
+      "fetched_at": "2027-01-02T12:45:22.046755+00:00",
       "score": 6
     },
     {
@@ -93,7 +93,7 @@
       "organizer": "",
       "category": "artificial intelligence & data",
       "source": "techgroupkenya",
-      "fetched_at": "2027-01-01T18:20:39.619864+00:00",
+      "fetched_at": "2027-01-02T12:45:26.826649+00:00",
       "score": 7
     },
     {
@@ -112,7 +112,7 @@
       "organizer": "",
       "category": "artificial intelligence & data",
       "source": "techgroupkenya",
-      "fetched_at": "2027-01-01T18:20:39.619864+00:00",
+      "fetched_at": "2027-01-02T12:45:26.826649+00:00",
       "score": 7
     },
     {
@@ -127,11 +127,11 @@
       "is_online": false,
       "is_free": true,
       "price": null,
-      "spots_remaining": 13,
+      "spots_remaining": 12,
       "organizer": "Malaica Community",
       "category": "",
       "source": "luma",
-      "fetched_at": "2027-01-01T18:20:34.862502+00:00",
+      "fetched_at": "2027-01-02T12:45:22.046755+00:00",
       "score": 3
     },
     {
@@ -150,7 +150,7 @@
       "organizer": "",
       "category": "artificial intelligence & data",
       "source": "techgroupkenya",
-      "fetched_at": "2027-01-01T18:20:39.619864+00:00",
+      "fetched_at": "2027-01-02T12:45:26.826649+00:00",
       "score": 8
     }
   ]
